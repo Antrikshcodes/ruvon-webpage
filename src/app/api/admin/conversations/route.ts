@@ -1,0 +1,4 @@
+import { NextResponse } from "next/server";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { isAuthorizedAdmin } from "@/lib/utils";
+export async function GET() { const client = await createSupabaseServerClient(); if (!client) return NextResponse.json({ error: "Admin is not configured." }, { status: 503 }); const { data: { user } } = await client.auth.getUser(); if (!isAuthorizedAdmin(user)) return NextResponse.json({ error: "Not authorized." }, { status: 401 }); const { data, error } = await client.from("conversations").select("id,visitor_id,messages,last_message,created_at").order("created_at", { ascending: false }).limit(100); if (error) return NextResponse.json({ error: "Unable to load conversations." }, { status: 500 }); return NextResponse.json({ conversations: data ?? [] }); }

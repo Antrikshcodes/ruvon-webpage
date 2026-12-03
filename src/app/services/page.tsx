@@ -1,0 +1,9 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
+import { services } from "@/lib/data";
+import { getPublicContent } from "@/lib/public-content";
+import { Reveal, StaggerItem } from "@/components/animated";
+export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Services", description: "Explore eight connected capabilities across digital engineering, AI, branding, product design, growth and more." };
+export default async function ServicesPage() { const serviceItems = await getPublicContent("services", services); return <><section className="page-hero section-pad"><p className="eyebrow">What we do / {String(serviceItems.length).padStart(2, "0")} capabilities</p><Reveal><h1>Every capability.<br /><em>One clear direction.</em></h1><p className="page-lede">Bring us a challenge, an opportunity or an idea taking shape. We’ll build the right team around it.</p></Reveal></section><section className="service-list-page section-pad"><div className="section-label"><span>Our capabilities</span><span>Explore the detail</span></div><div className="service-list">{serviceItems.map((s, i) => <StaggerItem className="service-reveal" delay={i * 0.035} key={s.slug}><Link className="service-row" href={`/services/${s.slug}`}><span className="service-number">{s.number}</span><span className="service-title">{s.title}</span><span className="service-intro">{s.intro}</span><ArrowUpRight className="service-arrow" size={18}/></Link></StaggerItem>)}</div></section><section className="final-cta compact-cta"><Reveal className="final-cta-inner"><span className="eyebrow">A good place to start</span><h2>Tell us what<br /><em>you’re solving.</em></h2><Link className="button button-light shimmer-button" href="/contact">Let’s talk about your idea ↗</Link></Reveal></section></>; }

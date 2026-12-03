@@ -1,0 +1,9 @@
+import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { isAuthorizedAdmin } from "@/lib/utils";
+async function authorized() { const client = await createSupabaseServerClient(); if (!client) return null; const { data: { user } } = await client.auth.getUser(); return isAuthorizedAdmin(user) ? user : null; }
+export async function GET() { if (!await authorized()) return NextResponse.json({ error: "Not authorized." }, { status: 401 }); const admin = createSupabaseAdminClient(); if (!admin) return NextResponse.json({ error: "Admin is not configured." }, { status: 503 }); const { data, error } = await admin.from("site_content").select("key,value,updated_at").order("key"); if (error) return NextResponse.json({ error: "Unable to load content." }, { status: 500 }); return NextResponse.json({ content: data ?? [] }); }
+const schema = z.object({ key: z.string().min(1).max(80).regex(/^[a-z0-9_-]+$/), value: z.string().max(10000) });
+export async function PUT(request: NextRequest) { const user = await authorized(); if (!user) return NextResponse.json({ error: "Not authorized." }, { status: 401 }); const input = schema.safeParse(await request.json()); if (!input.success) return NextResponse.json({ error: "Invalid content." }, { status: 400 }); const admin = createSupabaseAdminClient(); if (!admin) return NextResponse.json({ error: "Admin is not configured." }, { status: 503 }); const { error } = await admin.from("site_content").upsert({ key: input.data.key, value: input.data.value, updated_at: new Date().toISOString() }); if (error) return NextResponse.json({ error: "Unable to save content." }, { status: 500 }); await admin.from("audit_logs").insert({ actor_id: user.id, action: "content.saved", entity: "site_content", entity_id: input.data.key }); return NextResponse.json({ ok: true }); }

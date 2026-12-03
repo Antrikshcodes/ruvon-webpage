@@ -1,0 +1,4 @@
+import { NextResponse } from "next/server";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { isAuthorizedAdmin } from "@/lib/utils";
+export async function GET() { const client = await createSupabaseServerClient(); if (!client) return NextResponse.json({ error: "Admin is not configured." }, { status: 503 }); const { data: { user } } = await client.auth.getUser(); if (!isAuthorizedAdmin(user)) return NextResponse.json({ error: "Not authorized." }, { status: 401 }); const { data, error } = await client.from("audit_logs").select("id,action,entity,entity_id,metadata,created_at").order("created_at", { ascending: false }).limit(200); if (error) return NextResponse.json({ error: "Unable to load the audit log." }, { status: 500 }); return NextResponse.json({ entries: data ?? [] }); }
