@@ -20,6 +20,7 @@ Useful commands: `npm run typecheck`, `npm run test`, `npm run build`, `npm star
 - `RESEND_API_KEY`, `LEADS_TO_EMAIL`, `RESEND_FROM_EMAIL`: optional inquiry email notifications. Verify the sending domain with Resend first.
 - `NEXT_PUBLIC_SITE_URL`: canonical site URL.
 - `NEXT_PUBLIC_GA_ID`: optional Google Analytics Measurement ID. Analytics loads only after a visitor chooses “Allow analytics”; “Essential only” stores no analytics choice cookie.
+- `GOOGLE_SHEETS_SPREADSHEET_ID`, `GOOGLE_SHEETS_SHEET_NAME`, `GOOGLE_SERVICE_ACCOUNT_EMAIL`, `GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY`: optional server-side inquiry mirror. Keep the private key secret and share the spreadsheet with the service-account email as an Editor.
 
 The contact API uses input validation, a honeypot and a basic per-instance request limit. Set `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` from Cloudflare Turnstile to activate server-verified bot challenges; the in-memory limiter is best-effort on serverless hosting.
 
@@ -29,7 +30,8 @@ The contact API uses input validation, a honeypot and a basic per-instance reque
 - CRM inquiries are stored in `public.leads`; statuses can be updated in the dashboard.
 - Site content is stored in `public.site_content`. The migration seeds editable JSON content keys for `services`, `projects`, `faqs`, and `team`; `assistant_knowledge` stores server-only curated notes. Other keys are available for future page copy. The public site falls back to the reviewed defaults in `src/lib/data.ts` if a list is missing or invalid.
 - Admin content changes and lead status changes are access-checked. Audit log storage is provisioned in the schema. Enable and review provider audit/event retention for authentication and infrastructure activity.
-- The public chat assistant is disabled. Existing conversation records remain in `public.conversations` for admin review. Google Sheets is intentionally not connected.
+- The public chat assistant is disabled. Existing conversation records remain in `public.conversations` for admin review. Admin routes are disabled unless `ENABLE_ADMIN=true` is explicitly set.
+- Website inquiries are saved to `public.leads` first, then mirrored to the configured Google Sheet. Add a header row in this order: Submitted at, Lead ID, Name, Email, Company, Website, Location, Service, Budget, Timeline, Project details, Source. Values are appended as raw text to avoid interpreting client input as formulas. If Sheets is unavailable, the CRM save still succeeds.
 
 ## Deployment checklist
 
@@ -45,7 +47,7 @@ The contact API uses input validation, a honeypot and a basic per-instance reque
 
 ## Brand/content guardrails
 
-Only Antriksh (CEO) and Saureet (CTO) are listed as founders. The four portfolio links are described as personal or experimental work. No client testimonials, client logos, certifications, paid-client outcomes or public prices are claimed. WhatsApp is click-to-chat only. No client portal or Google Sheets sync is present.
+Only Antriksh (CEO) and Saureet (CTO) are listed as founders. The four portfolio links are described as personal or experimental work. No client testimonials, client logos, certifications, paid-client outcomes or public prices are claimed. WhatsApp is click-to-chat only. No client portal is present.
 
 ## Motion references
 
