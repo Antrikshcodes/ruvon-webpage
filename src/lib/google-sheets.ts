@@ -4,6 +4,7 @@ import { google } from "googleapis";
 type SpreadsheetLead = {
   name: string;
   email: string;
+  phone: string;
   company: string | null;
   website: string | null;
   location: string | null;
@@ -29,8 +30,31 @@ export async function appendLeadToGoogleSheet(lead: SpreadsheetLead, leadId: str
       scopes: ["https://www.googleapis.com/auth/spreadsheets"],
     });
     const sheets = google.sheets({ version: "v4", auth });
-    const sheetName = process.env.GOOGLE_SHEETS_SHEET_NAME || "Inquiries";
-    const range = `'${sheetName.replace(/'/g, "''")}'!A:L`;
+    let sheetName = process.env.GOOGLE_SHEETS_SHEET_NAME || "Inquiries";
+    const tabId = process.env.GOOGLE_SHEETS_TAB_ID;
+    if (tabId) {
+      const spreadsheet = await sheets.spreadsheets.get({
+        spreadsheetId,
+        fields: "sheets.properties",
+      });
+      const tab = spreadsheet.data.sheets?.find((item) => item.properties?.sheetId === Number(tabId));
+      if (!tab?.properties?.title) throw new Error("Configured Google Sheets tab was not found.");
+      sheetName = tab.properties.title;
+    }
+    const range = `'${sheetName.replace(/'/g, "''")}'!A:M`;
+    const headerRange = `'${sheetName.replace(/'/g, "''")}'!A1:M1`;
+    const header = await sheets.spreadsheets.values.get({ spreadsheetId, range: headerRange });
+    if (!header.data.values?.length) {
+      await sheets.spreadsheets.values.update({
+        spreadsheetId,
+        range: headerRange,
+        valueInputOption: "RAW",
+        requestBody: {
+          majorDimension: "ROWS",
+          values: [["Submitted at", "Lead ID", "Name", "Email", "Phone", "Company", "Website", "Location", "Service", "Budget", "Timeline", "Project details", "Source"]],
+        },
+      });
+    }
 
     await sheets.spreadsheets.values.append({
       spreadsheetId,
@@ -44,6 +68,7 @@ export async function appendLeadToGoogleSheet(lead: SpreadsheetLead, leadId: str
           leadId,
           lead.name,
           lead.email,
+          lead.phone,
           lead.company ?? "",
           lead.website ?? "",
           lead.location ?? "",
