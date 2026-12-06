@@ -1,6 +1,6 @@
 # RUVON STUDIO
 
-Production-minded agency website and lead platform for **RUVON STUDIO** (`ruvonstudio.tech`). Built with Next.js 16, TypeScript, Tailwind CSS 4, Three.js, Supabase Auth/Postgres and Gemini. The site is designed for Vercel; the database/auth and server-side AI setup use Supabase and Google AI Studio.
+Production-minded agency website and lead platform for **RUVON STUDIO** (`ruvonstudio.tech`). Built with Next.js 16, TypeScript, Tailwind CSS 4, Three.js and Supabase Auth/Postgres. The site is designed for Vercel.
 
 ## Local setup
 
@@ -17,7 +17,6 @@ Useful commands: `npm run typecheck`, `npm run test`, `npm run build`, `npm star
 - `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`: Supabase project URL and publishable/anon key. Row-level security is enabled for every public table.
 - `SUPABASE_SERVICE_ROLE_KEY`: server-only key used for inquiry and conversation writes. Never expose it to the browser or commit it.
 - `ADMIN_EMAILS`: comma-separated CEO and CTO Auth email addresses.
-- `GEMINI_API_KEY` and optional `GEMINI_MODEL`: server-side Gemini API access (default model `gemini-2.5-flash`).
 - `RESEND_API_KEY`, `LEADS_TO_EMAIL`, `RESEND_FROM_EMAIL`: optional inquiry email notifications. Verify the sending domain with Resend first.
 - `NEXT_PUBLIC_SITE_URL`: canonical site URL.
 - `NEXT_PUBLIC_GA_ID`: optional Google Analytics Measurement ID. Analytics loads only after a visitor chooses “Allow analytics”; “Essential only” stores no analytics choice cookie.
@@ -30,7 +29,7 @@ The contact API uses input validation, a honeypot and a basic per-instance reque
 - CRM inquiries are stored in `public.leads`; statuses can be updated in the dashboard.
 - Site content is stored in `public.site_content`. The migration seeds editable JSON content keys for `services`, `projects`, `faqs`, and `team`; `assistant_knowledge` stores server-only curated notes. Other keys are available for future page copy. The public site falls back to the reviewed defaults in `src/lib/data.ts` if a list is missing or invalid.
 - Admin content changes and lead status changes are access-checked. Audit log storage is provisioned in the schema. Enable and review provider audit/event retention for authentication and infrastructure activity.
-- The assistant stores conversation snapshots in `public.conversations`. Google Sheets is intentionally not connected.
+- The public chat assistant is disabled. Existing conversation records remain in `public.conversations` for admin review. Google Sheets is intentionally not connected.
 
 ## Deployment checklist
 
